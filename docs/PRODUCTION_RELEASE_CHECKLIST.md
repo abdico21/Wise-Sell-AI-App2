@@ -19,7 +19,7 @@ Firebase Android app ID: `1:692632401182:android:d184e4e80c44de8c7e050f`
 
 ## 2. Android release signing
 
-The current CI workflow runs `flutter build apk --release` but does not configure a production upload/release keystore. Do not publish the resulting APK to a public app store as a verified production-signed release.
+The CI workflow includes an optional secure production-signing path. A CI-validation APK built without the complete signing configuration is not a production-signed release. Do not publish it as a verified production release.
 
 - [ ] Create and securely back up an Android upload/release keystore.
 - [ ] Record the keystore alias and passwords in a password manager.
@@ -40,7 +40,7 @@ The mobile CI workflow now has an optional secure signing path:
 - If none are configured, it builds and uploads a CI-validation APK only; this artifact is not a production release.
 - If all four are configured, it writes the keystore and `android/key.properties` only on the ephemeral runner, configures Gradle release signing, verifies the APK certificate, builds an AAB, verifies the AAB signature, and uploads the signed AAB.
 - If only some signing secrets are configured, the workflow fails closed instead of silently producing an unsigned or debug-signed release.
-- The keystore and properties file are covered by `.gitignore`. Never paste signing credentials into chat, commit them, or upload them as ordinary repository files.
+- `android/key.properties` and `android/app/upload-keystore.jks` are excluded by `.gitignore`. Never paste signing credentials into chat, commit them, or upload them as ordinary repository files.
 
 The signing configurator supports the generated Gradle Kotlin DSL and Groovy DSL files. A successful unsigned CI run does not test the signing branch; that branch is only validated after the four repository secrets are configured.
 
@@ -66,4 +66,4 @@ The signing configurator supports the generated Gradle Kotlin DSL and Groovy DSL
 
 ## Current verified state
 
-The repository's CI workflow has passed Flutter formatting, analysis, tests, Firebase configuration checks and release APK generation for the Firebase project and Android application ID listed above. The workflow validates the checked-in `google-services.json` identity only; it does not confirm live Firebase Console settings, production signing, physical-device testing, push-notification delivery or Play Store approval.
+The latest inspected run for branch `feature/flutter-mobile-foundation` was run #228 on commit `bf6fd607705a591834ece40f61e03fe34777da00` and failed at the Android signing configurator smoke test. Flutter formatting, analysis, application tests, Firebase configuration verification and APK/AAB packaging were skipped in that run. The checked-in Firebase configuration identifies the project and Android application ID above; repository inspection does not confirm live Firebase Console settings, published production Firestore rules, production signing, physical-device testing, push-notification delivery or Play Store approval. Update this section only after inspecting a newer successful run.
